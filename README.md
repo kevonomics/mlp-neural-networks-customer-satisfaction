@@ -100,8 +100,8 @@ Training: **1,000 epochs**, batch size 4,000, 30% validation split.
 
 1. Clone this repository:
 ```bash
-git clone https://github.com/kevonomics/mlp-neural-networks-customer-satisfaction.git
-cd mlp-neural-networks-customer-satisfaction
+git clone https://github.com/your-username/neural-networks-customer-satisfaction.git
+cd neural-networks-customer-satisfaction
 ```
 
 2. Install dependencies:
@@ -210,8 +210,8 @@ Entrenamiento: **1,000 épocas**, batch size de 4,000, 30% de validación.
 
 1. Clonar el repositorio:
 ```bash
-git clone https://github.com/kevonomics/mlp-neural-networks-customer-satisfaction.git
-cd mlp-neural-networks-customer-satisfaction
+git clone https://github.com/your-username/neural-networks-customer-satisfaction.git
+cd neural-networks-customer-satisfaction
 ```
 
 2. Instalar dependencias:
@@ -225,6 +225,83 @@ df = pd.read_csv('tu_ruta/train_santander_satisfaccion.csv')
 ```
 
 4. Ejecutar el notebook celda por celda en Jupyter o Google Colab.
+
+---
+
+*Project developed for educational and portfolio purposes.*
+
+---
+
+## 🔍 Findings & Key Discoveries / Hallazgos y Descubrimientos Clave
+
+### 🇬🇧 English
+
+**1. Accuracy is a completely misleading metric for imbalanced problems**
+The first MLP (1 layer × 200 neurons, SGD + early stopping) reached **~95% accuracy but predicted zero positive events** — a completely useless model. With only ~4% positive class, a model that always predicts "no dissatisfaction" achieves high accuracy by default. This is the most critical lesson of the project.
+
+**2. Early stopping backfired without class balancing**
+Using early stopping with a 50% validation split and SGD caused the optimizer to converge to the majority-class trivial solution before ever learning to detect the minority class. The network never saw enough positive examples to build a meaningful representation.
+
+**3. WoE + IV dramatically cleaned the feature space**
+Starting from 370+ raw features, the pipeline (WoE binning → IV filter → VIF → Chi² → Variable Clustering) retained only **~24 truly independent, predictive features** — a 94% reduction. The model trained on this reduced set converged faster and more stably.
+
+**4. Adam + ReLU was the best sklearn configuration**
+Among all tested solvers, Adam's adaptive gradient approach navigated the loss landscape most effectively in the presence of class imbalance. L-BFGS converged faster but provided no loss curve visibility. SGD required careful tuning and was the most sensitive to early stopping.
+
+**5. sklearn MLP becomes a bottleneck for hyperparameter search**
+Sequential training with `MLPClassifier` makes grid search impractical for large tables. Migrating to **TensorFlow/Keras with batching and GPU support** is necessary for serious experimentation.
+
+---
+
+## 💡 Hypotheses Tested / Hipótesis Probadas
+
+| Hypothesis | Result | Evidence |
+|---|---|---|
+| Accuracy is valid for this problem | ❌ Rejected | 95% acc. with 0% recall on positive class |
+| Early stopping improves generalization | ❌ Rejected | Model stopped before learning minority class |
+| WoE + IV effectively reduces noise | ✅ Confirmed | 370+ → 24 clean features |
+| Deeper = better for minority detection | ⚠️ Inconclusive | Architecture matters less than optimizer |
+| Adam outperforms SGD for imbalanced data | ✅ Confirmed | Adaptive LR handles sparse gradients better |
+| TensorFlow accelerates experimentation | ✅ Confirmed | GPU batching dramatically faster |
+
+---
+
+## 🚀 Next Steps / Próximos Pasos
+
+**1. Tackle class imbalance directly**
+- Use `class_weight='balanced'` in sklearn / Keras `class_weight` parameter
+- Apply **SMOTE** (Synthetic Minority Oversampling) to generate synthetic positives
+- Explore **cost-sensitive learning** — penalize minority class misclassification more heavily
+
+**2. Replace accuracy with meaningful metrics**
+- Use **AUC-ROC** as the primary optimization target
+- Track **Precision-Recall curves** and **F1-score** for the minority class specifically
+- Add `classification_report` output for every model comparison
+
+**3. Systematic hyperparameter optimization**
+- Run **Bayesian optimization** (Optuna or keras-tuner) over architecture depth, neuron count, dropout, and learning rate
+- Test learning rate schedules: ReduceLROnPlateau, cosine annealing
+
+**4. Architecture improvements**
+- Add **Dropout layers** (0.2–0.4) to reduce overfitting on the majority class
+- Add **Batch Normalization** after dense layers for training stability
+- Experiment with residual connections for deeper networks
+
+**5. Benchmark against non-neural baselines**
+- Compare against **XGBoost** and **LightGBM** with `scale_pos_weight` for imbalance
+- Neural networks are not always the best tool for tabular data — verify complexity is justified
+
+**6. Model interpretability**
+- Apply **SHAP values** to explain which features drive positive predictions
+- Build **confusion matrix breakdowns** by variable bucket to find systematic misclassification patterns
+
+---
+
+## 📌 Final Conclusion / Conclusión Final
+
+> **EN:** The core lesson of this project is that building a performant neural network goes far beyond choosing the right architecture. **Understanding the data problem first** — especially class imbalance, feature quality, and metric choice — is what separates a functional model from a misleading one. A 95% accurate model that never detects a dissatisfied customer is worse than no model at all.
+
+> **ES:** La lección central de este proyecto es que construir una red neuronal funcional va mucho más allá de elegir la arquitectura correcta. **Entender el problema de datos primero** — especialmente el desbalance de clases, la calidad de las variables y la elección de métricas — es lo que separa un modelo funcional de uno engañoso. Un modelo con 95% de precisión que nunca detecta un cliente insatisfecho es peor que no tener modelo.
 
 ---
 
